@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum StudentStatus {
+  ACTIVE
+  INACTIVE
+  GRADUATED
+  DROPPED
+}
+
+model Student {
+  id                  String                 @id @default(cuid())
+  fullName            String
+  fatherName          String
+  rollNumber          String                 @unique
+  registrationNumber  String                 @unique
+  email               String                 @unique
+  phone               String
+  program             String
+  department          String
+  sessionYear         String
+  semester            Int
+  cgpa                Float
+  courseworkCompleted Boolean                @default(false)
+  proposalSubmitted   Boolean                @default(false)
+  currentStatus       StudentStatus          @default(ACTIVE)
+  remarks             String?
+  assignments         SupervisorAssignment[]
+  createdAt           DateTime               @default(now())
+  updatedAt           DateTime               @updatedAt
+
+  @@index([department])
+  @@index([currentStatus])
+  @@map("students")
+}
+
+model Supervisor {
+  id              String                  @id @default(cuid())
+  fullName        String
+  designation     String
+  department      String
+  specialization  String
+  email           String                  @unique
+  phone           String
+  maxStudentLimit Int                     @default(5)
+  isActive        Boolean                 @default(true)
+  assignments     SupervisorAssignment[]
+  createdAt       DateTime                @default(now())
+  updatedAt       DateTime                @updatedAt
+
+  @@index([department])
+  @@index([isActive])
+  @@map("supervisors")
+}
+
+model SupervisorAssignment {
+  id           String     @id @default(cuid())
+  student      Student    @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  studentId    String
+  supervisor   Supervisor @relation(fields: [supervisorId], references: [id], onDelete: Restrict)
+  supervisorId String
+  assignedAt   DateTime   @default(now())
+  endedAt      DateTime?
+  isActive     Boolean    @default(true)
+  remarks      String?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([studentId, isActive])
+  @@index([supervisorId, isActive])
+  @@index([assignedAt])
+  @@map("supervisor_assignments")
+}
