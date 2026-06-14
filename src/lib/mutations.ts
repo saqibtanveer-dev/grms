@@ -62,7 +62,33 @@ export async function saveSupervisor(input: SupervisorInput) {
   } satisfies Prisma.SupervisorUncheckedCreateInput;
 
   if (parsed.id) {
-    return prisma.supervisor.update({ where: { id: parsed.id }, data: payload });
+    return prisma.$transaction(
+      async (transaction) => {
+        await transaction.$executeRaw`
+          SELECT pg_advisory_xact_lock(hashtext(${`supervisor:${parsed.id}`}))
+        `;
+
+        const activeStudentCount = await transaction.supervisorAssignment.count({
+          where: {
+            supervisorId: parsed.id,
+            isActive: true
+          }
+        });
+
+        if (parsed.maxStudentLimit < activeStudentCount) {
+          throw new Error(
+            `Maximum student limit cannot be lower than the current active load (${activeStudentCount})`
+          );
+        }
+
+        return transaction.supervisor.update({ where: { id: parsed.id }, data: payload });
+      },
+      {
+        maxWait: 10000,
+        timeout: 20000,
+        isolationLevel: Prisma.TransactionIsolationLevel.Serializable
+      }
+    );
   }
 
   return prisma.supervisor.create({ data: payload });
@@ -83,10 +109,10 @@ export async function assignSupervisorToStudent(input: AssignmentInput) {
 
   return prisma.$transaction(
     async (transaction) => {
-      await transaction.$queryRaw`
+      await transaction.$executeRaw`
         SELECT pg_advisory_xact_lock(hashtext(${`student:${parsed.studentId}`}))
       `;
-      await transaction.$queryRaw`
+      await transaction.$executeRaw`
         SELECT pg_advisory_xact_lock(hashtext(${`supervisor:${parsed.supervisorId}`}))
       `;
 
@@ -158,16 +184,10 @@ export async function assignSupervisorToStudent(input: AssignmentInput) {
       });
     },
     {
+      maxWait: 10000,
+      timeout: 20000,
       isolationLevel: Prisma.TransactionIsolationLevel.Serializable
     }
   );
 }
 
-export async function getActiveAssignmentCountForSupervisor(supervisorId: string) {
-  return prisma.supervisorAssignment.count({
-    where: {
-      supervisorId,
-      isActive: true
-    }
-  });
-}

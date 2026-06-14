@@ -208,7 +208,7 @@ export function SupervisorManagement({ initialSupervisors }: SupervisorManagemen
             </Select>
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-slate-200">
+          <div className="overflow-x-auto rounded-2xl border border-slate-200">
             <Table>
               <TableHeader>
                 <TableRow>

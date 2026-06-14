@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { removeStudent, saveStudent } from '@/lib/mutations';
+import { getApiError } from '@/lib/api-errors';
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -13,9 +14,9 @@ export async function PUT(request: Request, context: RouteContext) {
 
     return NextResponse.json({ student });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unable to update student';
+    const apiError = getApiError(error, 'Unable to update student');
 
-    return NextResponse.json({ error: message }, { status: 400 });
+    return NextResponse.json({ error: apiError.message }, { status: apiError.status });
   }
 }
 
@@ -26,8 +27,8 @@ export async function DELETE(_request: Request, context: RouteContext) {
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unable to delete student';
+    const apiError = getApiError(error, 'Unable to delete student', 409);
 
-    return NextResponse.json({ error: message }, { status: 400 });
+    return NextResponse.json({ error: apiError.message }, { status: apiError.status });
   }
 }

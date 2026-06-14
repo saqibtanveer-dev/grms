@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { saveSupervisor } from '@/lib/mutations';
 import { getSupervisorsOverview } from '@/lib/queries';
+import { getApiError } from '@/lib/api-errors';
 
 export async function GET() {
   const supervisors = await getSupervisorsOverview();
@@ -15,8 +16,8 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ supervisor }, { status: 201 });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unable to save supervisor';
+    const apiError = getApiError(error, 'Unable to save supervisor');
 
-    return NextResponse.json({ error: message }, { status: 400 });
+    return NextResponse.json({ error: apiError.message }, { status: apiError.status });
   }
 }

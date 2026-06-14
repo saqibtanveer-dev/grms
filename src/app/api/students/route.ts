@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { saveStudent } from '@/lib/mutations';
 import { getStudentsOverview } from '@/lib/queries';
+import { getApiError } from '@/lib/api-errors';
 
 export async function POST(request: Request) {
   try {
@@ -9,9 +10,9 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ student }, { status: 201 });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unable to save student';
+    const apiError = getApiError(error, 'Unable to save student');
 
-    return NextResponse.json({ error: message }, { status: 400 });
+    return NextResponse.json({ error: apiError.message }, { status: apiError.status });
   }
 }
 

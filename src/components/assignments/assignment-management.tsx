@@ -178,7 +178,7 @@ export function AssignmentManagement({ initialStudents, initialSupervisors, init
           <div className="mb-4 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
             <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search assignments" className="border-0 bg-transparent px-0 focus:ring-0" />
           </div>
-          <div className="overflow-hidden rounded-2xl border border-slate-200">
+          <div className="overflow-x-auto rounded-2xl border border-slate-200">
             <Table>
               <TableHeader>
                 <TableRow>
