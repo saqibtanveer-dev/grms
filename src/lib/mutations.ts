@@ -83,6 +83,13 @@ export async function assignSupervisorToStudent(input: AssignmentInput) {
 
   return prisma.$transaction(
     async (transaction) => {
+      await transaction.$queryRaw`
+        SELECT pg_advisory_xact_lock(hashtext(${`student:${parsed.studentId}`}))
+      `;
+      await transaction.$queryRaw`
+        SELECT pg_advisory_xact_lock(hashtext(${`supervisor:${parsed.supervisorId}`}))
+      `;
+
       const student = await transaction.student.findUnique({
         where: { id: parsed.studentId },
         include: {
@@ -94,7 +101,7 @@ export async function assignSupervisorToStudent(input: AssignmentInput) {
       });
 
       if (!student) {
-        throw new Error('Student not found');
+        throw new Error('Selected student was not found in the database');
       }
 
       const supervisor = await transaction.supervisor.findUnique({
@@ -107,11 +114,11 @@ export async function assignSupervisorToStudent(input: AssignmentInput) {
       });
 
       if (!supervisor) {
-        throw new Error('Supervisor not found');
+        throw new Error('Selected supervisor was not found in the database');
       }
 
       if (!isStudentEligible(student)) {
-        throw new Error('Only students with CGPA 3.0 or above can be assigned');
+        throw new Error(`Student CGPA is ${student.cgpa.toFixed(2)}. A minimum CGPA of 3.00 is required`);
       }
 
       const currentAssignment = student.assignments[0] ?? null;
@@ -125,8 +132,8 @@ export async function assignSupervisorToStudent(input: AssignmentInput) {
       if (!canSupervisorAcceptAssignment(supervisor, activeStudentCount)) {
         throw new Error(
           supervisor.isActive
-            ? 'Supervisor has reached the maximum active student limit'
-            : 'Selected supervisor is inactive'
+            ? `${supervisor.fullName} is full (${activeStudentCount}/${supervisor.maxStudentLimit})`
+            : `${supervisor.fullName} is inactive and cannot receive assignments`
         );
       }
 

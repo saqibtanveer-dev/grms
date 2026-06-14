@@ -12,6 +12,15 @@ export function getSupervisorLoad(supervisor: Pick<Supervisor, 'maxStudentLimit'
   return `${activeAssignmentCount}/${supervisor.maxStudentLimit}`;
 }
 
+export function getSupervisorOptionLabel(
+  supervisor: Pick<Supervisor, 'fullName' | 'maxStudentLimit'>,
+  activeAssignmentCount: number
+): string {
+  const load = getSupervisorLoad(supervisor, activeAssignmentCount);
+
+  return `${supervisor.fullName} — ${isSupervisorFull(supervisor, activeAssignmentCount) ? `Full ${load}` : load}`;
+}
+
 export function isSupervisorFull(supervisor: Pick<Supervisor, 'maxStudentLimit'>, activeAssignmentCount: number): boolean {
   return activeAssignmentCount >= supervisor.maxStudentLimit;
 }

@@ -40,6 +40,7 @@ export interface SupervisorViewModel {
   isActive: boolean;
   activeStudentCount: number;
   loadLabel: string;
+  optionLabel: string;
   isFull: boolean;
 }
 

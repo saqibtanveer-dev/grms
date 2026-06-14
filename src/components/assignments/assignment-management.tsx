@@ -92,7 +92,7 @@ function AssignmentFormCard({
               <option value="">Select supervisor</option>
               {availableSupervisors.map((supervisor) => (
                 <option key={supervisor.id} value={supervisor.id} disabled={supervisor.isFull}>
-                  {supervisor.fullName} - {supervisor.isFull ? `Full ${supervisor.loadLabel}` : supervisor.loadLabel}
+                  {supervisor.optionLabel}
                 </option>
               ))}
             </Select>

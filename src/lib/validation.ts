@@ -35,11 +35,13 @@ export const supervisorSchema = z.object({
   isActive: booleanFromInput
 });
 
-export const assignmentSchema = z.object({
-  studentId: z.string().min(1, 'Select a student'),
-  supervisorId: z.string().min(1, 'Select a supervisor'),
-  remarks: z.string().optional().nullable()
-});
+export const assignmentSchema = z
+  .object({
+    studentId: z.string().trim().min(1, 'Select a student from the database list'),
+    supervisorId: z.string().trim().min(1, 'Select a supervisor from the database list'),
+    remarks: z.string().optional().nullable()
+  })
+  .strict('Only student, supervisor, and remarks fields are allowed');
 
 export type StudentInput = z.infer<typeof studentSchema>;
 export type SupervisorInput = z.infer<typeof supervisorSchema>;

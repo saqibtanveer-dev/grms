@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   activeAssignmentForStudent,
   canSupervisorAcceptAssignment,
+  getSupervisorOptionLabel,
   isStudentEligible
 } from '@/lib/domain';
 import { assignmentSchema } from '@/lib/validation';
@@ -15,6 +16,12 @@ describe('assignment rules', () => {
   it('blocks supervisors that have reached their maximum student limit', () => {
     expect(canSupervisorAcceptAssignment({ isActive: true, maxStudentLimit: 5 }, 5)).toBe(false);
     expect(canSupervisorAcceptAssignment({ isActive: true, maxStudentLimit: 5 }, 4)).toBe(true);
+    expect(canSupervisorAcceptAssignment({ isActive: false, maxStudentLimit: 5 }, 0)).toBe(false);
+  });
+
+  it('formats supervisor load labels for available and full supervisors', () => {
+    expect(getSupervisorOptionLabel({ fullName: 'Dr. Ahmad', maxStudentLimit: 5 }, 3)).toBe('Dr. Ahmad — 3/5');
+    expect(getSupervisorOptionLabel({ fullName: 'Dr. Sana', maxStudentLimit: 5 }, 5)).toBe('Dr. Sana — Full 5/5');
   });
 
   it('identifies the single active supervisor assignment for a student', () => {
@@ -62,5 +69,13 @@ describe('assignment rules', () => {
         remarks: ''
       }).success
     ).toBe(true);
+
+    expect(
+      assignmentSchema.safeParse({
+        studentId: 'student-1',
+        supervisorId: 'supervisor-1',
+        supervisorName: 'Typed manually'
+      }).success
+    ).toBe(false);
   });
 });

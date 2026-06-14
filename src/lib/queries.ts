@@ -1,5 +1,5 @@
 import { prisma } from './prisma';
-import { countActiveAssignments, getSupervisorLoad, isStudentEligible } from './domain';
+import { countActiveAssignments, getSupervisorLoad, getSupervisorOptionLabel, isStudentEligible } from './domain';
 
 export async function getDashboardSummary() {
   const [totalStudents, totalSupervisors, activeAssignments, eligibleStudents] = await Promise.all([
@@ -66,6 +66,7 @@ export async function getSupervisorsOverview() {
       ...supervisor,
       activeStudentCount,
       loadLabel: getSupervisorLoad(supervisor, activeStudentCount),
+      optionLabel: getSupervisorOptionLabel(supervisor, activeStudentCount),
       isFull: activeStudentCount >= supervisor.maxStudentLimit
     };
   });
@@ -117,6 +118,7 @@ export async function getAssignmentOverview() {
         ...supervisor,
         activeStudentCount,
         loadLabel: getSupervisorLoad(supervisor, activeStudentCount),
+        optionLabel: getSupervisorOptionLabel(supervisor, activeStudentCount),
         isFull: activeStudentCount >= supervisor.maxStudentLimit
       };
     }),
