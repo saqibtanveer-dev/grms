@@ -3,6 +3,10 @@ import { PrismaClient, StudentStatus } from '@prisma/client';
 const prisma = new PrismaClient();
 
 async function main(): Promise<void> {
+  await prisma.progressReview.deleteMany();
+  await prisma.gRCReview.deleteMany();
+  await prisma.preGRCReview.deleteMany();
+  await prisma.researchProposal.deleteMany();
   await prisma.supervisorAssignment.deleteMany();
   await prisma.student.deleteMany();
   await prisma.supervisor.deleteMany();
@@ -152,6 +156,30 @@ async function main(): Promise<void> {
         supervisorId: firstSupervisor.id,
         isActive: true,
         remarks: 'Seed assignment for demo.'
+      }
+    });
+
+    await prisma.researchProposal.create({
+      data: {
+        studentId: eligibleStudents[0].id,
+        supervisorId: firstSupervisor.id,
+        title: 'AI-Assisted Academic Progress Monitoring',
+        abstract:
+          'This research investigates an explainable analytics framework for monitoring graduate academic progress and identifying timely supervisory interventions.',
+        objectives: 'Identify at-risk research students and support timely supervisory intervention.',
+        methodology: 'Mixed-method evaluation using academic progress data and supervisor feedback.',
+        keywords: 'academic analytics, explainable AI, graduate research',
+        status: 'SUBMITTED',
+        submissionDate: new Date(),
+        supervisorRemarks: 'Seed proposal ready for Pre-GRC review.'
+      }
+    });
+
+    await prisma.student.update({
+      where: { id: eligibleStudents[0].id },
+      data: {
+        proposalSubmitted: true,
+        currentStatus: StudentStatus.PROPOSAL_SUBMITTED
       }
     });
   }

@@ -171,17 +171,47 @@ async function main(): Promise<void> {
     );
 
     const summary = await getDashboardSummary();
-    const [totalStudents, totalSupervisors, eligibleStudents, activeAssignments] = await Promise.all([
+    const [
+      totalStudents,
+      totalSupervisors,
+      eligibleStudents,
+      activeAssignments,
+      totalProposals,
+      preGRCCleared,
+      grcApproved,
+      totalProgressReviews,
+      thesisInProgressStudents,
+      delayedStudentRows,
+      pendingProgressReviews
+    ] = await prisma.$transaction([
       prisma.student.count(),
       prisma.supervisor.count(),
       prisma.student.count({ where: { cgpa: { gte: 3 } } }),
-      prisma.supervisorAssignment.count({ where: { isActive: true } })
+      prisma.supervisorAssignment.count({ where: { isActive: true } }),
+      prisma.researchProposal.count(),
+      prisma.student.count({ where: { currentStatus: 'PRE_GRC_APPROVED' } }),
+      prisma.student.count({ where: { currentStatus: 'GRC_APPROVED' } }),
+      prisma.progressReview.count(),
+      prisma.student.count({ where: { currentStatus: 'THESIS_IN_PROGRESS' } }),
+      prisma.progressReview.findMany({
+        where: { status: 'DELAYED' },
+        distinct: ['studentId'],
+        select: { studentId: true }
+      }),
+      prisma.progressReview.count({ where: { status: 'PENDING' } })
     ]);
     assert.deepEqual(summary, {
       totalStudents,
       totalSupervisors,
       eligibleStudents,
-      activeAssignments
+      activeAssignments,
+      totalProposals,
+      preGRCCleared,
+      grcApproved,
+      totalProgressReviews,
+      thesisInProgressStudents,
+      delayedStudents: delayedStudentRows.length,
+      pendingProgressReviews
     });
 
     console.log('Phase 1 database integration checks passed.');

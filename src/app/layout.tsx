@@ -4,7 +4,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: 'Graduate Research Management System',
-  description: 'Phase 1 MVP for research student and supervisor management.'
+  description: 'Graduate research proposals, supervision, and GRC workflow management.'
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

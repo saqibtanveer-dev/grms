@@ -4,10 +4,14 @@ const activeLinks = [
   { href: '/dashboard', label: 'Dashboard' },
   { href: '/students', label: 'Students' },
   { href: '/supervisors', label: 'Supervisors' },
-  { href: '/assignments', label: 'Assignments' }
+  { href: '/assignments', label: 'Assignments' },
+  { href: '/proposals', label: 'Proposals' },
+  { href: '/pre-grc', label: 'Pre-GRC' },
+  { href: '/grc', label: 'GRC' },
+  { href: '/progress-reviews', label: 'Progress Reviews' }
 ];
 
-const comingSoonLinks = ['GRC', 'QEC', 'ASRB', 'Thesis'];
+const comingSoonLinks = ['QEC', 'ASRB', 'Thesis', 'Reports'];
 
 export function MobileNavigation() {
   return (

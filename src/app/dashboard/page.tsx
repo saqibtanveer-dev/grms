@@ -29,7 +29,14 @@ export default async function DashboardPage() {
             { label: 'Students', value: summary.totalStudents, tone: 'from-cyan-500 to-blue-600' },
             { label: 'Supervisors', value: summary.totalSupervisors, tone: 'from-slate-700 to-slate-900' },
             { label: 'Eligible students', value: summary.eligibleStudents, tone: 'from-emerald-500 to-teal-600' },
-            { label: 'Active assignments', value: summary.activeAssignments, tone: 'from-amber-500 to-orange-500' }
+            { label: 'Active assignments', value: summary.activeAssignments, tone: 'from-amber-500 to-orange-500' },
+            { label: 'Research proposals', value: summary.totalProposals, tone: 'from-violet-500 to-purple-600' },
+            { label: 'Pre-GRC cleared', value: summary.preGRCCleared, tone: 'from-sky-500 to-cyan-600' },
+            { label: 'GRC approved', value: summary.grcApproved, tone: 'from-emerald-600 to-green-700' },
+            { label: 'Progress reviews', value: summary.totalProgressReviews, tone: 'from-indigo-500 to-blue-600' },
+            { label: 'Thesis in progress', value: summary.thesisInProgressStudents, tone: 'from-teal-500 to-emerald-600' },
+            { label: 'Delayed students', value: summary.delayedStudents, tone: 'from-rose-500 to-red-600' },
+            { label: 'Pending reviews', value: summary.pendingProgressReviews, tone: 'from-amber-500 to-yellow-600' }
           ].map((card) => (
             <Card key={card.label} className="overflow-hidden">
               <div className={`h-1 bg-gradient-to-r ${card.tone}`} />

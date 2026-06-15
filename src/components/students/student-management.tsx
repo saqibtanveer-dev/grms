@@ -139,6 +139,10 @@ function StudentFormDialog({ student, onClose, onSaved }: { student: StudentView
           <Select {...form.register('currentStatus')}>
             <option value="ACTIVE">Active</option>
             <option value="INACTIVE">Inactive</option>
+            <option value="PROPOSAL_SUBMITTED">Proposal submitted</option>
+            <option value="PRE_GRC_APPROVED">Pre-GRC approved</option>
+            <option value="GRC_APPROVED">GRC approved</option>
+            <option value="THESIS_IN_PROGRESS">Thesis in progress</option>
             <option value="GRADUATED">Graduated</option>
             <option value="DROPPED">Dropped</option>
           </Select>
